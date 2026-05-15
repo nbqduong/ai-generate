@@ -1,0 +1,44 @@
+version: "3"
+
+dotenv:
+  - .env
+
+tasks:
+  default:
+    desc: Show available commands
+    cmds:
+      - task --list
+
+  launch:
+    desc: Build and run the full stack in detached mode
+    cmds:
+      - docker compose up -d --build
+
+  logs:
+    desc: Follow running service logs
+    cmds:
+      - docker compose logs -f
+
+  "launch dev":
+    desc: Build and run the full stack with attached logs
+    aliases:
+      - dev
+    cmds:
+      - docker compose down
+      - docker compose up --build
+
+  test:
+    desc: Run backend and frontend tests inside Docker
+    cmds:
+      - docker compose run --rm backend go test ./...
+      - docker compose run --rm frontend npm run test
+
+  migrate:
+    desc: Apply SQL schema in local postgres container
+    cmds:
+      - docker compose exec postgres psql -U ${POSTGRES_USER} -d ${POSTGRES_DB} -f /schema/0001_init.sql
+
+  down:
+    desc: Stop containers and remove volumes
+    cmds:
+      - docker compose down -v
